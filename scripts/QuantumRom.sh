@@ -2724,6 +2724,7 @@ APPLY_CUSTOM_FEATURES() {
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "sys.ipo.pwrdncap" "2"
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "sys.ipo.disable" "1"
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.hwui.renderer" "skiagl"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.surface_flinger.supports_background_blur" "1"
 	fi
 	
 	echo -e "- Knox Patch."
@@ -2805,7 +2806,6 @@ APPLY_CUSTOM_FEATURES() {
 	if [ "$STOCK_DEVICE" = "A24-A15-A16" ]; then
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.midas.device" "a24"
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.factory.model" "SM-S711B"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.surface_flinger.supports_background_blur" "1"
 	fi
 
 	echo -e "- Fixing ril in oneui 8.0"
