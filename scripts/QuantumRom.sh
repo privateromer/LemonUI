@@ -1813,50 +1813,17 @@ APPLY_CUSTOM_FLOATING_FEATURE() {
         return 0
     fi
 
-    #========== COMMON ==========#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_COMMON_CONFIG_SEP_CATEGORY" "sep_basic"
-	
-	#========== GLASSUI ==========#
-	if [ "$STOCK_DEVICE" = "A24-A15-A16" ]; then
-		UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GRAPHICS_SUPPORT_3D_SURFACE_TRANSITION_FLAG" "TRUE"
-	fi
 
     #============= AI ==========#
     sed -i '/SEC_FLOATING_FEATURE_COMMON_DISABLE_NATIVE_AI/d' "$TARGET_ROM_FLOATING_FEATURE"
     UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_VISION_SUPPORT_AI_MY_FAVORITE_CONTENTS" "TRUE"
 
-	#========== EDGE ==========#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_COMMON_CONFIG_EDGE" "panel"
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SYSTEMUI_SUPPORT_BRIEF_NOTIFICATION" "TRUE"
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SYSTEMUI_CONFIG_EDGELIGHTING_FRAME_EFFECT" "frame_effect"
-
     #========== SCREEN RECORDER ==========#
     UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_SCREEN_RECORDER" "TRUE"
-
-	#========== VOICE RECORDER ==========#
-    # Do not edit AOD item line for Android 14
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_VOICERECORDER_CONFIG_DEF_MODE" "normal,voicememo"
 
     #========== AUDIO ==========#
     UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_AUDIO_SUPPORT_BT_RECORDING" "TRUE"
 	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION" "eq_custom,adapt,dvfs_30_percent,dolby_game_spk_off"
-
-    #========== BATTERY ==========#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_GALAXYDIAGNOSTICS" "TRUE"
-
-    #========== SETTINGS ==========#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_DEFAULT_DOUBLE_TAP_TO_WAKE" "TRUE"
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_FUNCTION_KEY_MENU" "TRUE"
-	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS" "TRUE"
-	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE" "TRUE"
-	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SETTINGS_ENABLE_EU_BATTERY_REGULATORY" "TRUE"
-
-    #========== SYSTEM ============#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_ENHANCED_CPU_RESPONSIVENESS" "TRUE"
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_ENHANCED_PROCESSING" "TRUE"
-
-    #========== LAUNCHER ==========#
-    UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_LAUNCHER_SUPPORT_CLOCK_LIVE_ICON" "TRUE"
     UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_LAUNCHER_CONFIG_ANIMATION_TYPE" "HighEnd"
 
 	#========== DEKNOX ==========#
@@ -2255,12 +2222,6 @@ APPLY_STOCK_CONFIG() {
     else
 	    rm -rf "${EXTRACTED_FIRM_DIR}/system/system/cameradata/portrait_data"
 	fi
-
-	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/init"/rscmgr*.rc
-	find "${EXTRACTED_FIRM_DIR}/system/system/media" -maxdepth 1 -type f \( -iname "*.spi" -o -iname "*.qmg" -o -iname "*.txt" \) -delete
-	rm -rf "$EXTRACTED_FIRM_DIR"/product/overlay/framework-res*auto_generated_rro_product.apk
-	rm -rf ${EXTRACTED_FIRM_DIR}/product/overlay/SystemUI*auto_generated_rro_product.apk
-	rm -rf ${EXTRACTED_FIRM_DIR}/product/overlay/TeleService*auto_generated_rro_product.apk
 
 	cp -a "${DEVICES_DIR}/$STOCK_DEVICE/Stock/." "${EXTRACTED_FIRM_DIR}/"
 
@@ -2664,68 +2625,6 @@ APPLY_CUSTOM_FEATURES() {
 		echo "- No extracted firmware found."
         return 1
     fi
-
-	if [ "$STOCK_DEVICE_CHIPSET" = "MediaTek" ] && [ "$BUILD_BRAND" != "MTK" ]; then
-		echo -e "- Patching system for mtk."
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "Build.BRAND" "MTK"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.base_build" "noah"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.audio.ihaladaptervendorextension_enabled" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system_ext" "ro.audio.ihaladaptervendorextension_enabled" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.audio.usb.period_us" "16000"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.af.threshold.src_and_effect_count" "5"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.af.pausewait.enable" "false"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.af.dynamic.sleeptime.enable" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.audio.flinger_standbytime_ms" "1000"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.audio.deepbuffer_delay" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.camera.sound.forced" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.audio.silent" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.sf.enable_gl_backpressure" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.sf.treat_170m_as_sRGB" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.sf.predict_hwc_composition_strategy" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.sf.enable_transaction_tracing" "false"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.vendor.have_aee_feature" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.rild.libpath" "mtk-ril.so"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.rild.libargs" "-d /dev/ttyC0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "wifi.interface" "wlan0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mediatek.wlan.wsc" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mediatek.wlan.p2p" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "mediatek.wlan.ctia" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.mtk_telecom_max_ringingcall_number" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.pco5.radio.ctrl" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "wifi.direct.interface" "p2p0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.vendor.mtk_telephony_add_on_policy" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.wfc.sys_wfc_support" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.vendor.customer_logpath" "/data"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "wifi.tethering.interface" "ap0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.vzw_device_type" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.vendor.mtk_omacp_support" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.mtk.vilte.enable" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.vilte_support" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.pms_removable" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "media.stagefright.thumbnail.prefer_hw_codecs" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "vendor.mtk_thumbnail_optimization" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.vendor.mtk_flv_playback_support" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.stagefright.c2inputsurface" "-1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_simple_start_win" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_fast_start_win" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_response_time" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.sys.usb.mtp.whql.enable" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.sys.usb.storage.type" "mtp"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.sys.usb.bicr" "no"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.sys.usb.charging.only" "yes"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.sys.fuse.passthrough.enable" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.iorapd.enable" "false"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.property_service.async_persist_writes" "true"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.mdlog.flush_log_ratio" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.opengles.version" "196610"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.zygote.preload.enable" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "qemu.hw.mainkeys" "0"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.kernel.zio" "38,108,105,16"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "sys.ipo.pwrdncap" "2"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "sys.ipo.disable" "1"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.hwui.renderer" "skiagl"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.surface_flinger.supports_background_blur" "1"
-	fi
 	
 	echo -e "- Knox Patch."
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf.result" ""
@@ -2790,23 +2689,12 @@ APPLY_CUSTOM_FEATURES() {
 	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/libsdp_sdk.so"
 	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
 
-	
-	echo -e "- Adding tweaks."
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "dalvik.vm.dex2oat64.enabled" "true"
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system_ext" "dalvik.vm.dex2oat64.enabled" "true"
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "dalvik.vm.dex2oat64.enabled" "true"
-
 	echo -e "- Adding spoofer."
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.device" "e3q"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.model" "SM-S928B"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.name" "e3qxxx"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.surface_flinger.has_wide_color_display" "true"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.surface_flinger.use_color_management" "true"
-
-	if [ "$STOCK_DEVICE" = "A24-A15-A16" ]; then
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.midas.device" "a24"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.factory.model" "SM-S711B"
-	fi
 
 	echo -e "- Fixing ril in oneui 8.0"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.multisim.simslotcount" "2"
