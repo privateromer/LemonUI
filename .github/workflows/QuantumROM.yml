@@ -16,17 +16,17 @@ on:
       TARGET_DEVICE:
         description: "TARGET_DEVICE_MODEL"
         required: true
-        default: "SM-A156M"
+        default: "SM-S711B"
 
       TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK:
         description: "Input target device CSC code or direct download link"
         required: true
-        default: "ZTO"
+        default: "EUX"
 
       TARGET_FW_VERSION:
         description: "Specific samsung firmware version (PDA/CSC/MODEM) OR (AP/CSC/CP)"
         required: false
-        default: "A156MUBU6DYIA/A156MOWO6DYIA/A156MUBU6DYIA"
+        default: "S711BXXSBFYJ1/S711BOXMBFYJ1/S711BXXSBFYJ1"
 
       OUTPUT_FILESYSTEM:
         description: "Output filesystem. e.g erofs / ext4"
@@ -56,7 +56,7 @@ on:
       ADD_SAMSUNG_FLAGSHIP_APPS:
         description: "Add samsung flagship apps (True/False)"
         required: true
-        default: "True"
+        default: "False"
 
       ADD_CUSTOM_FEATURES:
         description: "Add samsung custom features (True/False)"
@@ -76,7 +76,7 @@ on:
       PATCH_BLUETOOTH_LIBRARY:
         description: "Patch bluetooth library (True/False)"
         required: true
-        default: "False"
+        default: "True"
 
       COMPRESS_IMG:
         description: "Compress img to xz or br (brotli)"
@@ -304,14 +304,14 @@ jobs:
           source "$(pwd)/scripts/QuantumRom.sh"
           B_ID="$(grep -m1 '^ro.system.build.id=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
           B_V="$(grep -m1 '^ro.system.build.version.incremental=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
-          BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI Team - One UI 8 Lemon Edition - ${B_ID}.${B_V}"
-          BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI Team - One UI 8 Lemon Edition - ${B_ID}.${B_V}"
+          BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI Team - LemonUI x Bluenix Renewed -"
+          BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI Team - LemonUI x Bluenix Renewed -"
           BUILD_IMG "$FIRM_DIR" "all" "$OUTPUT_FILESYSTEM" "$OUT_DIR"
 
       - name: Compress all .img & make zip file before upload - - ${{ inputs.COMPRESS_IMG }}
         run: |
           echo "BUILD_TIME=$(TZ='Asia/Dhaka' date '+%Y-%m-%d %I:%M:%S %p UTC+6')" | tee -a "$GITHUB_ENV"
-          ZIP_NAME="LemonUI_Remastered_For_${{ inputs.STOCK_DEVICE }}.zip"
+          ZIP_NAME="LemonUI8_v2.0_Remastered_For_${{ inputs.STOCK_DEVICE }}.zip"
           ZIP_PATH="$OUT_DIR/$ZIP_NAME"
 
           FILE_LIST=$(find "$OUT_DIR" -type f -printf '%P\n' | sort)
