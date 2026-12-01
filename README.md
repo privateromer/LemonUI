@@ -1,8 +1,8 @@
 ![QuantumROM Logo](QuantumROM/logo/QuantumROM.jpg)
 
 ## 📌 Overview.
-This Custom ROM is built by combining and refining features from multiple projects, including UNICA, Legacy-UI, and AstroRom.
-- The goal of this ROM is to provide a clean, optimized, and stable One UI experience with enhanced usability and performance.
+This Custom ROM is built by combining and refining features from multiple projects, including QuantumROM, UNICA, Legacy-UI, and AstroRom.
+- The goal of this ROM is to provide a unique, optimized, and stable One UI experience with enhanced usability and performance.
 
 ### 🛠️ Tools features.
 - Download firmware directly from samsung server.
@@ -26,7 +26,6 @@ This Custom ROM is built by combining and refining features from multiple projec
 - Object, shadow and reflection remover support.
 - Multi user support.
 - Camera privacy toggle support.
-- JDM device support.
 - [BluetoothLibraryPatcher](https://github.com/3arthur6/BluetoothLibraryPatcher) integrated
 
 ### 🔐 Security & Privacy.
@@ -37,7 +36,6 @@ This Custom ROM is built by combining and refining features from multiple projec
 ### 📱 One UI Experience.
 - Full One UI apps included.
 - Important system apps preserved.
-- China Smart Manager support.
 - AI features enabled.
 
 ### 🎯 Project Goal.
@@ -45,7 +43,7 @@ This Custom ROM is built by combining and refining features from multiple projec
 - Performance.
 - Stability.
 - Essential Features.
-- Clean User Experience.
+- Unique User Experience.
 
 ## How to Use:
 #### 1. Fork the Repository.
