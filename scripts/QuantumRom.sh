@@ -2690,6 +2690,9 @@ APPLY_CUSTOM_FEATURES() {
 	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
 
 	echo -e "- Adding spoofer."
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_simple_start_win" "1"
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_fast_start_win" "1"
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.mtk_perf_response_time" "1"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.device" "e3q"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.model" "SM-S928B"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.name" "e3qxxx"
