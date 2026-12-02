@@ -1741,6 +1741,19 @@ PATCH_SELINUX() {
 	        "${TARGET_ROM_SYSTEM_EXT_DIR}/etc/selinux/system_ext_sepolicy.cil" >/dev/null 2>&1
         REMOVE_LINE 'init.svc.vendor.wvkprov_server_hal                           u:object_r:wvkprov_prop:s0' \
 	        "${TARGET_ROM_SYSTEM_EXT_DIR}/etc/selinux/system_ext_property_contexts" >/dev/null 2>&1
+			
+				    # Fix Photo Remaster: label ro.midas.device so apps can read it
+	    local PROP_CTX="${EXTRACTED_FIRM_DIR}/system/system/etc/selinux/plat_property_contexts"
+	    if [ -f "$PROP_CTX" ]; then
+	        if ! grep -q "^ro.midas.device" "$PROP_CTX"; then
+	            # make sure the file ends with a newline so the new line isn't glued to the last one
+	            [ -n "$(tail -c1 "$PROP_CTX")" ] && echo >> "$PROP_CTX"
+	            echo "ro.midas.device u:object_r:build_prop:s0 exact string" >> "$PROP_CTX"
+	            echo "- Added ro.midas.device property context"
+	        fi
+	    else
+	        echo "- plat_property_contexts not found, skipping midas fix"
+	    fi
 	else
         echo -e "- No system_ext directory found."
     fi
