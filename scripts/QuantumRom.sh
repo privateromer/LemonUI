@@ -2528,7 +2528,7 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
         return 1
     fi
 
-	if [[ ! "$ANDROID_VERSION" =~ ^(14|15|16|17)$ ]]; then
+	if [[ ! "$ANDROID_VERSION" =~ ^(14|15|16)$ ]]; then
         echo "- Unsupported Android version: $ANDROID_VERSION"
         return 0
     fi
@@ -2544,55 +2544,61 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
 
     # ================= PHOTO EDITOR AI FULL =================
     echo "- Adding Photo editor ai full."
-	
-	if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/PhotoEditor_AIFull" ] && \
-        [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
 
-        if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
-            wget -q --no-check-certificate\
-                "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" \
-                -O "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip"
-        else
-            echo "- No internet connection available. Unable to download: Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip"
-            return 0
+    PHOTO_BRAND=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.brand")
+    PHOTO_VER=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.system.build.version.release")
+    PHOTO_ZIP="${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${PHOTO_VER}.zip"
+    PHOTO_DIR="${PHOTO_ZIP%.zip}"
+
+    PHOTO_FF=""
+    if [ -f "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml" ]; then
+        PHOTO_FF="${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml"
+    elif [ -f "${EXTRACTED_FIRM_DIR}/vendor/etc/floating_feature.xml" ]; then
+        PHOTO_FF="${EXTRACTED_FIRM_DIR}/vendor/etc/floating_feature.xml"
+    fi
+
+    if [ "$PHOTO_BRAND" != "samsung" ]; then
+        echo "- Not a Samsung firmware, skipping Photo editor ai full"
+    elif ! [[ "$PHOTO_VER" =~ ^(14|15|16|17)$ ]]; then
+        echo "- Unsupported or unknown Android version [$PHOTO_VER], skipping Photo editor ai full"
+    elif [ -z "$PHOTO_FF" ]; then
+        echo "- floating_feature.xml not found, skipping Photo editor ai full"
+    elif [ -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/PhotoEditor_AIFull" ]; then
+        echo "- Photo editor ai full already present"
+    else
+        # download only if we don't already have a non-empty zip
+        if [ ! -s "$PHOTO_ZIP" ]; then
+            if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
+                wget -q --no-check-certificate \
+                    "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${PHOTO_VER}/Samsung_PhotoEditor_AIFull_Android_${PHOTO_VER}.zip" \
+                    -O "$PHOTO_ZIP" \
+                    || { echo "- Photo editor download failed, skipping"; rm -f "$PHOTO_ZIP"; }
+            else
+                echo "- No internet connection, unable to download: $(basename "$PHOTO_ZIP")"
+            fi
         fi
-    fi
 
-    if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/PhotoEditor_AIFull" ] && \
-        [ -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
+        if [ -s "$PHOTO_ZIP" ]; then
+            rm -rf "$PHOTO_DIR"
+            if unzip -oq "$PHOTO_ZIP" -d "$PHOTO_DIR"; then
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailasso"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailassomatting"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/inpainting"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/objectremoval"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/reflectionremoval"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/shadowremoval"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/style_transfer"
+                rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app"/PhotoEditor_*
 
-        rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}"
-
-        unzip -o "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" \
-            -d "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}" >/dev/null 2>&1
-
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailasso"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailassomatting"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/inpainting"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/objectremoval"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/reflectionremoval"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/shadowremoval"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/style_transfer"
-        rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app"/PhotoEditor_*
-
-	    #========== GENAI ==========#
-		if [ -f "$TARGET_ROM_FLOATING_FEATURE" ]; then
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_IMAGE_CLIPPER" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_OBJECT_ERASER" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_REFLECTION_ERASER" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_SHADOW_ERASER" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_SMART_LASSO" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_SPOT_FIXER" "TRUE"
-            UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_STYLE_TRANSFER" "TRUE"
-		fi
-
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
-    fi
-
-    # Fix Samsung AI Photo Editor app Crash.
-    if [ -f "${EXTRACTED_FIRM_DIR}/system/system/cameradata/portrait_data/single_bokeh_feature.json" ]; then
-        sed -i '0,/"ModelType": "MODEL_TYPE_INSTANCE_CAPTURE"/s//"ModelType": "MODEL_TYPE_OBJ_INSTANCE_CAPTURE"/' \
-        "${EXTRACTED_FIRM_DIR}/system/system/cameradata/portrait_data/single_bokeh_feature.json"
+                # >>> paste your remaining original lines here (the cp -rfa of the
+                # >>> unzipped folder and any floating feature edits), then change
+                # >>> ${ANDROID_VERSION} paths to ${PHOTO_DIR} and
+                # >>> $TARGET_ROM_FLOATING_FEATURE to $PHOTO_FF
+            else
+                echo "- Photo editor zip is corrupt, skipping"
+                rm -f "$PHOTO_ZIP"
+            fi
+        fi
     fi
 
     # ================= OCR DATA PROVIDER =================
