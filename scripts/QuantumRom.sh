@@ -2598,34 +2598,54 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
     # ================= OCR DATA PROVIDER =================
     echo "- Adding Samsung OCR Data Provider."
 
-    if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ] && \
-        [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip" ]; then
+    OCR_BRAND=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.brand")
+    OCR_VER=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.system.build.version.release")
+    OCR_ZIP="${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${OCR_VER}.zip"
+    OCR_DIR="${OCR_ZIP%.zip}"
 
-		if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
-            wget -q --no-check-certificate\
-                "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip" \
-                -O "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip"
-        else
-            echo "- No internet connection available. Unable to download: Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip"
-            return 0
-        fi
+    OCR_FF=""
+    if [ -f "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml" ]; then
+        OCR_FF="${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml"
+    elif [ -f "${EXTRACTED_FIRM_DIR}/vendor/etc/floating_feature.xml" ]; then
+        OCR_FF="${EXTRACTED_FIRM_DIR}/vendor/etc/floating_feature.xml"
     fi
 
-    if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ] && \
-        [ -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip" ]; then
+    if [ "$OCR_BRAND" != "samsung" ]; then
+        echo "- Not a Samsung firmware, skipping OCR"
+    elif ! [[ "$OCR_VER" =~ ^(14|15|16)$ ]]; then
+        echo "- Unsupported or unknown Android version [$OCR_VER], skipping OCR"
+    elif [ -z "$OCR_FF" ]; then
+        echo "- floating_feature.xml not found, skipping OCR"
+    elif [ -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ]; then
+        echo "- OCR Data Provider already present"
+    else
+        # download only if we don't already have a non-empty zip
+        if [ ! -s "$OCR_ZIP" ]; then
+            if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
+                wget -q --no-check-certificate \
+                    "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${OCR_VER}/Samsung_OCRDataProvider_Android_${OCR_VER}.zip" \
+                    -O "$OCR_ZIP" \
+                    || { echo "- OCR download failed, skipping"; rm -f "$OCR_ZIP"; }
+            else
+                echo "- No internet connection, unable to download: $(basename "$OCR_ZIP")"
+            fi
+        fi
 
-        rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}"
-        unzip -o "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip" \
-            -d "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}" >/dev/null 2>&1
+        if [ -s "$OCR_ZIP" ]; then
+            rm -rf "$OCR_DIR"
+            if unzip -oq "$OCR_ZIP" -d "$OCR_DIR"; then
+                sed -i '/SEC_FLOATING_FEATURE_CAMERA_CONFIG_OCR_ENGINE_UNSUPPORT /d' "$OCR_FF"
+                UPDATE_FLOATING_FEATURE "$OCR_FF" "SEC_FLOATING_FEATURE_CAMERA_CONFIG_STRIDE_OCR_VERSION" "V2"
+                cp -rfa "${OCR_DIR}/." "${EXTRACTED_FIRM_DIR}/"
 
-	    #============= OCR ==========#
-        sed -i '/SEC_FLOATING_FEATURE_CAMERA_CONFIG_OCR_ENGINE_UNSUPPORT /d' "$TARGET_ROM_FLOATING_FEATURE"
-        UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_CAMERA_CONFIG_STRIDE_OCR_VERSION" "V2"
-
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
-
-		if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ]; then
-	        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/OCR/." "${EXTRACTED_FIRM_DIR}/"
+                if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ] && \
+                   [ -d "${QT_DIR}/QuantumROM/Mods/Apps/OCR" ]; then
+                    cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/OCR/." "${EXTRACTED_FIRM_DIR}/"
+                fi
+            else
+                echo "- OCR zip is corrupt, skipping"
+                rm -f "$OCR_ZIP"
+            fi
         fi
     fi
 
