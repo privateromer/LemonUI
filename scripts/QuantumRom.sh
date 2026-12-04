@@ -935,17 +935,22 @@ HEX_PATCH() {
 PATCH_FLAG_SECURE() {
 	echo " "
 
-	if [ "$#" -ne 2 ]; then
-        echo -e "Usage: ${FUNCNAME[0]} <EXTRACTED_FIRMWARE_DIRECTORY> <EXTRACTED_SERVICES_DIRECTORY>"
+	if [ "$#" -ne 1 ]; then
+        echo -e "Usage: ${FUNCNAME[0]} <EXTRACTED_SERVICES_DIRECTORY>"
         return 1
     fi
 
-	# https://github.com/ShaDisNX255/NcX_Stock/commit/c2cc85818df4fe040b4f89ca8f9b78e939b211b4
+	echo -e "Patching flag secure."
+    #
+	# For android 13
+	# local FILE="${1}/smali_classes3/com/android/server/wm/WindowState.smali"
+	# local METHOD_NAME_1=".method public isSecureLocked()Z"
+	# Only one method.
+
+    # https://github.com/ShaDisNX255/NcX_Stock/commit/c2cc85818df4fe040b4f89ca8f9b78e939b211b4
     # https://forum.xda-developers.com/t/mods-samsung-not-android-mods-collection-exynos.3772017/post-86811691
-	# https://xdaforums.com/t/module-smalipatcherex-1-2-2.4627905/
-
-    local FILE_1 FILE_2 FILE_3
-
+	local FILE_1="${1}/smali_classes2/com/android/server/wm/WindowState.smali"
+    local METHOD_NAME_1=".method public final isSecureLocked()Z"
     local REPLACE_BODY_1='
     .locals 1
 
@@ -953,101 +958,49 @@ PATCH_FLAG_SECURE() {
 
     return v0
     '
-
+    REPLACE_SMALI_METHOD "$FILE_1" "$METHOD_NAME_1" "$REPLACE_BODY_1"
+  
+	local FILE_2="${1}/smali_classes2/com/android/server/wm/WindowManagerService.smali"
+    local METHOD_NAME_2=".method public final notifyScreenshotListeners(I)Ljava/util/List;"
     local REPLACE_BODY_2='
-    .locals 1
+    .locals 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(I)",
+            "Ljava/util/List<",
+            "Landroid/content/ComponentName;",
+            ">;"
+        }
+    .end annotation
+
+    const-string/jumbo v0, "android.permission.STATUS_BAR_SERVICE"
+
+    const-string/jumbo v1, "notifyScreenshotListeners()"
+
+    const/4 v2, 0x1
+
+    invoke-virtual {p0, v0, v1, v2}, Lcom/android/server/wm/WindowManagerService;->checkCallingPermission$1(Ljava/lang/String;Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_43
 
     invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
-    move-result-object v0
-    return-object v0
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_43
+    new-instance p0, Ljava/lang/SecurityException;
+
+    const-string/jumbo p1, "Requires STATUS_BAR_SERVICE permission"
+
+    invoke-direct {p0, p1}, Ljava/lang/SecurityException;-><init>(Ljava/lang/String;)V
+
+    throw p0
     '
-
-	local REPLACE_BODY_3='
-    .locals 4
-
-    const/4 p2, 0x0
-
-    invoke-virtual {p1}, Landroid/util/ArraySet;->clear()V
-
-    iget-object v0, p0, Lcom/android/server/wm/ScreenRecordingCallbackController;->mLastInvokedStateByUid:Landroid/util/ArrayMap;
-
-    invoke-virtual {v0}, Landroid/util/ArrayMap;->clear()V
-
-    return-void
-    '
-
-	echo -e "Patching flag secure."
-
-    local EXTRACTED_FIRM_DIR="$1"
-	local WORK_DIR="$2"
-
-	if [ ! -d "$WORK_DIR" ]; then
-        echo "- Directory not found: $WORK_DIR"
-        return 1
-    fi
-
-	local ANDROID_VERSION=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.system.build.version.release")
-
-	echo "Android version: $ANDROID_VERSION"
-
-	case "$ANDROID_VERSION" in
-	    10)
-            FILE_3="${WORK_DIR}/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali"
-	        METHOD_NAME_1=".method public getScreenCaptureDisabled(Landroid/content/ComponentName;I)Z"
-            ;;
-        11)
-            FILE_1="${WORK_DIR}/smali_classes2/com/android/server/wm/WindowState.smali"
-            METHOD_NAME_1=".method isSecureLocked()Z"
-            ;;
-        12)
-            FILE_1="${WORK_DIR2}/smali_classes3/com/android/server/wm/WindowState.smali"
-            METHOD_NAME_1=".method isSecureLocked()Z"
-            ;;
-        13)
-            FILE_1="${WORK_DIR}/smali_classes3/com/android/server/wm/WindowState.smali"
-            METHOD_NAME_1=".method public isSecureLocked()Z"
-            ;;
-        14)
-            FILE_1="${WORK_DIR}/smali_classes3/com/android/server/wm/WindowState.smali"
-            METHOD_NAME_1=".method public isSecureLocked()Z"
-
-			FILE_2="${WORK_DIR}/smali_classes3/com/android/server/wm/WindowManagerService.smali"
-            METHOD_NAME_2=".method public notifyScreenshotListeners(I)Ljava/util/List;"
-            ;;
-        15|16|17)
-            FILE_1="${WORK_DIR}/smali_classes2/com/android/server/wm/WindowState.smali"
-            METHOD_NAME_1=".method public final isSecureLocked()Z"
-
-			FILE_2="${WORK_DIR}/smali_classes2/com/android/server/wm/WindowManagerService.smali"
-            METHOD_NAME_2=".method public final notifyScreenshotListeners(I)Ljava/util/List;"
-
-			FILE_3="${WORK_DIR}/smali/com/android/server/devicepolicy/DevicePolicyManagerService.smali"
-			METHOD_NAME_3=".method public final getScreenCaptureDisabled(Landroid/content/ComponentName;IZ)Z"
-
-			FILE_4="${WORK_DIR}/smali_classes2/com/android/server/wm/ScreenRecordingCallbackController.smali"
-			METHOD_NAME_4=".method public final dispatchCallbacks(Landroid/util/ArraySet;Z)V"
-            ;;
-        *)
-            echo "- Unsupported Android version: $ANDROID_VERSION"
-            return 1
-            ;;
-    esac
-
-    if [[ -v FILE_1 ]]; then
-        REPLACE_SMALI_METHOD "$FILE_1" "$METHOD_NAME_1" "$REPLACE_BODY_1"
-    fi
-
-    if [[ -v FILE_2 ]]; then
-        REPLACE_SMALI_METHOD "$FILE_2" "$METHOD_NAME_2" "$REPLACE_BODY_2"
-    fi
-
-	if [[ -v FILE_3 ]]; then
-        REPLACE_SMALI_METHOD "$FILE_3" "$METHOD_NAME_3" "$REPLACE_BODY_1"
-    fi
-
-	if [[ -v FILE_4 ]]; then
-        REPLACE_SMALI_METHOD "$FILE_4" "$METHOD_NAME_4" "$REPLACE_BODY_3"
-    fi
+    REPLACE_SMALI_METHOD "$FILE_2" "$METHOD_NAME_2" "$REPLACE_BODY_2"
 }
 
 
@@ -2270,7 +2223,6 @@ APPLY_STOCK_CONFIG() {
 	fi
 
 	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/init"/rscmgr*.rc
-	find "${EXTRACTED_FIRM_DIR}/system/system/media" -maxdepth 1 -type f \( -iname "*.spi" -o -iname "*.qmg" -o -iname "*.txt" \) -delete
 	rm -rf "$EXTRACTED_FIRM_DIR"/product/overlay/framework-res*auto_generated_rro_product.apk
 
 	cp -a "${DEVICES_DIR}/$STOCK_DEVICE/Stock/." "${EXTRACTED_FIRM_DIR}/"
