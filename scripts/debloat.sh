@@ -3,7 +3,7 @@
 
 # GENERAL / SYSTEM / BLOAT
 DEBLOAT_APPS=(
-"HMT" "FactoryCameraFB" "WlanTest" "AirGlance" "AirReadingGlass" 
+"HMT" "FactoryCameraFB" "WlanTest" "AirGlance" "AirReadingGlass" "GameHome" 
 "AndroidGlassesCore" "SOAgent77" "ARCore" "ARDrawing" "ARZone"
 "SingleTakeService" "BlockchainBasicKit" "Cameralyzer" 
 "DictDiotekForSec" "EasymodeContactsWidget81"
@@ -268,4 +268,7 @@ DEBLOAT() {
 	rm -rf "$EXTRACTED_FIRM_DIR/system/system/priv-app"/GameDriver-*
 	rm -rf "$EXTRACTED_FIRM_DIR/system/system/skt"
 	rm -rf "$EXTRACTED_FIRM_DIR/system/system/tts"
+	if [ "$STOCK_DEVICE" != "A24-A15-A16" ]; then
+		rm -rf "$EXTRACTED_FIRM_DIR/product/priv-app"/HotwordEnrollment*
+	fi
 }
