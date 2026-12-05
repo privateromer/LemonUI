@@ -2807,6 +2807,20 @@ APPLY_CUSTOM_FEATURES() {
 	echo -e "- Adding multiuser mode."
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "fw.max_users" "5"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "fw.show_multiuserui" "1"
+	
+	echo -e "- Adding debug stuff."
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "persist.sys.usb.config" "adb"
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.adb.secure" "0"
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.logd.kernel" "true"
+	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.log.semlevel" "true"
+	USB_RC="${EXTRACTED_FIRM_DIR}/system/system/etc/init/hw/init.usb.rc"
+	if [ -f "$USB_RC" ] && ! grep -q "persist.vendor.radio.port_index" "$USB_RC"; then
+		{
+			echo ""
+			echo 'on property:persist.vendor.radio.port_index=""'
+			echo "    setprop sys.usb.config adb"
+		} >> "$USB_RC"
+	fi
 
 	echo -e "- Adding spoofer."
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.device" "m2s"
