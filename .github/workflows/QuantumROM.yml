@@ -301,15 +301,12 @@ jobs:
       - name: Build img - ${{ inputs.OUTPUT_FILESYSTEM }}
         run: |
           source "$(pwd)/scripts/QuantumRom.sh"
-          B_ID="$(grep -m1 '^ro.system.build.id=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
-          B_V="$(grep -m1 '^ro.system.build.version.incremental=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
-          BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
           BUILD_IMG "$FIRM_DIR" "all" "$OUTPUT_FILESYSTEM" "$OUT_DIR"
 
       - name: Compress all .img & make zip file before upload - - ${{ inputs.COMPRESS_IMG }}
         run: |
           echo "BUILD_TIME=$(TZ='Asia/Dhaka' date '+%Y-%m-%d %I:%M:%S %p UTC+6')" | tee -a "$GITHUB_ENV"
-          ZIP_NAME="LemonUI_Miracle_v3.1_05-10-2026_Update_For_${{ inputs.STOCK_DEVICE }}.zip"
+          ZIP_NAME="LemonUI_For_${{ inputs.STOCK_DEVICE }}.zip"
           ZIP_PATH="$OUT_DIR/$ZIP_NAME"
 
           FILE_LIST=$(find "$OUT_DIR" -type f -printf '%P\n' | sort)

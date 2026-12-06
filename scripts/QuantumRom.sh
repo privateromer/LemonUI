@@ -2848,6 +2848,22 @@ APPLY_CUSTOM_FEATURES() {
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.vendor.radio.msimode" "dsds"
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.telephony.sim_slots.count" "2"
 	fi
+
+	
+	B_ID="$(grep -m1 '^ro.system.build.id=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
+	B_V="$(grep -m1 '^ro.system.build.version.incremental=' "$FIRM_DIR/system/system/build.prop" | cut -d= -f2 | tr -d '\r')"
+
+	if [ "$ONEUI" = "80000" ]; then
+		echo -e "- LemonUI x Bluenix Renewed v3 "
+		BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
+		BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
+	fi
+
+	if [ "$ONEUI" = "90000" ]; then
+		echo -e "- LemonUI Miracle v3.1 "
+		BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
+		BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
+	fi
 		
 	
 
