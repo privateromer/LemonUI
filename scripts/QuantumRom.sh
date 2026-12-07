@@ -2734,8 +2734,8 @@ APPLY_CUSTOM_FEATURES() {
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "debug.hwui.renderer" "skiagl"
 	fi
 	
-	if [ "$BUILD_BRAND" = "MTK" ]; then	
-		echo -e "- Knox Patch For MTK."
+	if [ "$STOCK_DEVICE_CHIPSET" != "Snapdragon" ]; then	
+		echo -e "- Knox Patch."
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf.result" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.security.mdf.ver" ""
@@ -2798,7 +2798,7 @@ APPLY_CUSTOM_FEATURES() {
 		rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/libsdp_sdk.so"
 		rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
 	else
-		echo -e "- Knox Patch."
+		echo -e "- Knox Patch For Snapdragon."
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf.result" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.security.mdf.ver" ""
