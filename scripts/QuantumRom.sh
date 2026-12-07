@@ -2798,7 +2798,7 @@ APPLY_CUSTOM_FEATURES() {
 		rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/libsdp_sdk.so"
 		rm -rf "${EXTRACTED_FIRM_DIR}/system/system/lib64/vendor.samsung.hardware.tlc.ddar@1.0.so"
 	else
-		echo -e "- Knox Patch For Snapdragon."
+		echo -e "- Knox Patch."
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf.result" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "security.mdf" ""
 		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.security.mdf.ver" ""
