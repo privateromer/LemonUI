@@ -2830,19 +2830,19 @@ APPLY_CUSTOM_FEATURES() {
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "fw.max_users" "5"
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "fw.show_multiuserui" "1"
 	
-	echo -e "- Adding debug stuff."
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "persist.sys.usb.config" "adb"
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.adb.secure" "0"
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.logd.kernel" "true"
-	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.log.semlevel" "true"
-	USB_RC="${EXTRACTED_FIRM_DIR}/system/system/etc/init/hw/init.usb.rc"
-	if [ -f "$USB_RC" ] && ! grep -q "persist.vendor.radio.port_index" "$USB_RC"; then
-		{
-			echo ""
-			echo 'on property:persist.vendor.radio.port_index=""'
-			echo "    setprop sys.usb.config adb"
-		} >> "$USB_RC"
-	fi
+	#echo -e "- Adding debug stuff."
+	#BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "persist.sys.usb.config" "adb"
+	#BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.adb.secure" "0"
+	#BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.logd.kernel" "true"
+	#BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "persist.log.semlevel" "true"
+	#USB_RC="${EXTRACTED_FIRM_DIR}/system/system/etc/init/hw/init.usb.rc"
+	#if [ -f "$USB_RC" ] && ! grep -q "persist.vendor.radio.port_index" "$USB_RC"; then
+	#	{
+	#		echo ""
+	#		echo 'on property:persist.vendor.radio.port_index=""'
+	#		echo "    setprop sys.usb.config adb"
+	#	} >> "$USB_RC"
+	#fi
 
 	echo -e "- Adding spoofer."
 	BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.device" "m2s"
@@ -2883,8 +2883,8 @@ APPLY_CUSTOM_FEATURES() {
 
 	if [ "$ONEUI" = "90000" ]; then
 		echo -e "- LemonUI Miracle v3.1 "
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
-		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 November 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 November 2026"
 	fi
 		
 	
