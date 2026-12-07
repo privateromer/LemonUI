@@ -2876,14 +2876,14 @@ APPLY_CUSTOM_FEATURES() {
 
 	if [ "$ONEUI" = "80000" ]; then
 		echo -e "- LemonUI x Bluenix Renewed v3 "
-		BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
-		BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.display.id" "LemonUI x Bluenix Renewed v3 [${B_ID}.${B_V}] 05 September 2026"
 	fi
 
 	if [ "$ONEUI" = "90000" ]; then
 		echo -e "- LemonUI Miracle v3.1 "
-		BUILD_PROP "$FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
-		BUILD_PROP "$FIRM_DIR" "system" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "product" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
+		BUILD_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.display.id" "LemonUI Miracle v3.1 [${B_ID}.${B_V}] 05 October 2026"
 	fi
 		
 	
