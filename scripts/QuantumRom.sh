@@ -772,10 +772,10 @@ APPLY_PATCHES() {
     local PATCH_DIR=""
 
     local SEARCH_DIRS=(
-        "${QT_DIR}/QuantumROM/patches/${JAR_NAME}"
-        "${QT_DIR}/QuantumROM/patches/${JAR_BASE}"
-        "${QT_DIR}/quantumrom/patches/${JAR_NAME}"
-        "${QT_DIR}/quantumrom/patches/${JAR_BASE}"
+        "${QT_DIR}/LemonUI/patches/${JAR_NAME}"
+        "${QT_DIR}/LemonUI/patches/${JAR_BASE}"
+        "${QT_DIR}/LemonUI/patches/${JAR_NAME}"
+        "${QT_DIR}/LemonUI/patches/${JAR_BASE}"
     )
 
     for d in "${SEARCH_DIRS[@]}"; do
@@ -1259,9 +1259,9 @@ UPDATE_SDHMS() {
 	local SDK="$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.version.sdk_full")"
     local ANDROID_VERSION="$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.system.build.version.release")"
 	
-	if [ -d "${QT_DIR}/QuantumROM/Mods/Apps/SDHMS/${ANDROID_VERSION}/priv-app/SamsungDeviceHealthManagerService" ]; then
+	if [ -d "${QT_DIR}/LemonUI/Mods/Apps/SDHMS/${ANDROID_VERSION}/priv-app/SamsungDeviceHealthManagerService" ]; then
 	    rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SamsungDeviceHealthManagerService"
-        cp -a "${QT_DIR}/QuantumROM/Mods/Apps/SDHMS/${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/system/system/"
+        cp -a "${QT_DIR}/LemonUI/Mods/Apps/SDHMS/${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/system/system/"
     else
         echo "- Alternative SDHMS app for $ANDROID_VERSION not found."
     fi
@@ -1482,9 +1482,9 @@ FIX_VNDK() {
 
         local VNDK_ZIP="Android-${ANDROID_VERSION}_SDK-${SDK}.zip"
         local VNDK_URL="https://github.com/SN-Abdullah-Al-Noman/QuantumROM/releases/download/VNDKS/${VNDK_ZIP}"
-        local VNDK_EXTRACT_DIR="${QT_DIR}/QuantumROM/vndks/Android-${ANDROID_VERSION}_SDK-${SDK}"
+        local VNDK_EXTRACT_DIR="${QT_DIR}/LemonUI/vndks/Android-${ANDROID_VERSION}_SDK-${SDK}"
 
-        mkdir -p "${QT_DIR}/QuantumROM/vndks"
+        mkdir -p "${QT_DIR}/LemonUI/vndks"
 
         if curl -fsSL \
             "https://api.github.com/repos/SN-Abdullah-Al-Noman/QuantumROM/releases/tags/VNDKS" |
@@ -1498,8 +1498,8 @@ FIX_VNDK() {
 
         if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
             echo "- Downloading $VNDK_ZIP"
-            if wget -q --no-check-certificate -O "${QT_DIR}/QuantumROM/vndks/${VNDK_ZIP}" "$VNDK_URL"; then
-                if 7z x -aoa -y -bd -bso0 -bse0 -bsp1 "${QT_DIR}/QuantumROM/vndks/${VNDK_ZIP}" -o"$VNDK_EXTRACT_DIR"; then
+            if wget -q --no-check-certificate -O "${QT_DIR}/LemonUI/vndks/${VNDK_ZIP}" "$VNDK_URL"; then
+                if 7z x -aoa -y -bd -bso0 -bse0 -bsp1 "${QT_DIR}/LemonUI/vndks/${VNDK_ZIP}" -o"$VNDK_EXTRACT_DIR"; then
                     if [ -d "${VNDK_EXTRACT_DIR}/${STOCK_VNDK_VERSION}" ]; then
                         cp -a "${VNDK_EXTRACT_DIR}/${STOCK_VNDK_VERSION}/." "$TARGET_ROM_SYSTEM_EXT_DIR/"
                         echo "- VNDK $STOCK_VNDK_VERSION copied successfully"
@@ -2096,9 +2096,9 @@ FIX_BLUETOOTH() {
 
     if [ "$STOCK_DEVICE_CHIPSET" = "MediaTek" ] && [ "$BUILD_BRAND" != "MTK" ]; then
         echo "- Adding mediatek bluetooth apex."
-		if [ -d "${QT_DIR}/QuantumROM/MTK_SPECIAL/${SDK}/BT_APEX/system/apex" ]; then
+		if [ -d "${QT_DIR}/LemonUI/MTK_SPECIAL/${SDK}/BT_APEX/system/apex" ]; then
             rm -rf "${EXTRACTED_FIRM_DIR}"/system/system/apex/com.android.bt*.apex
-            cp -rfa "${QT_DIR}/QuantumROM/MTK_SPECIAL/${SDK}/BT_APEX/system/." \
+            cp -rfa "${QT_DIR}/LemonUI/MTK_SPECIAL/${SDK}/BT_APEX/system/." \
                 "${EXTRACTED_FIRM_DIR}/system/system"
 		fi
     fi
@@ -2118,11 +2118,11 @@ FIX_CAMERA() {
     if [ "$STOCK_DEVICE_CHIPSET" = "MediaTek" ] && [ "$BUILD_BRAND" != "MTK" ]; then
         echo "- Adding MediaTek camera related files."
 
-        if [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
+        if [ ! -f "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
             if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
                 if ! wget --no-check-certificate \
                     "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" \
-                    -O "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip"; then
+                    -O "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip"; then
                     echo "Unable to download MTK_Camera_Files_Android_${ANDROID_VERSION}.zip. Skipping adding camera files."
                     return 0
 				fi
@@ -2132,22 +2132,22 @@ FIX_CAMERA() {
             fi
         fi
 
-        if [ -s "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
-            rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}"
+        if [ -s "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
+            rm -rf "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}"
 			REMOVE_CAMERA_FILES "$EXTRACTED_FIRM_DIR"
 
             unzip -o \
-                "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" \
-                -d "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}" \
+                "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}.zip" \
+                -d "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}" \
                 >/dev/null 2>&1
 
             local FIRST_CAM_LINE="$(grep -n '^    <SEC_FLOATING_FEATURE_CAMERA' "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml" | head -n 1 | cut -d: -f1)"
             sed -i '/^    <SEC_FLOATING_FEATURE_CAMERA/d' "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml"
-            sed -i "$((FIRST_CAM_LINE-1))r ${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/etc/floating_feature.xml" "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml"
-			rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/etc/floating_feature.xml"
+            sed -i "$((FIRST_CAM_LINE-1))r ${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/etc/floating_feature.xml" "${EXTRACTED_FIRM_DIR}/system/system/etc/floating_feature.xml"
+			rm -rf "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/etc/floating_feature.xml"
 
             echo "- Copying A34 MediaTek camera related files."
-            cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/." "${EXTRACTED_FIRM_DIR}/system/system"
+            cp -rfa "${QT_DIR}/LemonUI/Mods/Apps/MTK_Camera_Files_Android_${ANDROID_VERSION}/system/." "${EXTRACTED_FIRM_DIR}/system/system"
         fi
     fi
 }
@@ -2260,7 +2260,7 @@ APPLY_STOCK_CONFIG() {
     # Fix unsupported BPF error for kernels with BPF lower than 5.10.
     if [ "$USE_UI_8_TETHERING_APEX" = "True" ]; then
 	    rm -rf "${EXTRACTED_FIRM_DIR}"/system/system/apex/com.google.android.tethering*.apex
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Tethering_Apex/OneUI-8/." "${EXTRACTED_FIRM_DIR}/"
+        cp -rfa "${QT_DIR}/LemonUI/Mods/Tethering_Apex/OneUI-8/." "${EXTRACTED_FIRM_DIR}/"
     fi
 
     if [ "$STOCK_DEVICE_TYPE" = "jdm" ]; then
@@ -2406,23 +2406,23 @@ APPLY_JDM_SPECIAL() {
 
 	rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SamsungCamera"
 
-	if [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
+	if [ ! -f "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
 		if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
             wget -q --no-check-certificate\
                 "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" \
-                -O "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip"
+                -O "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip"
         else
             echo "- No internet connection available. Unable to download: Samsung_OCRDataProvider_Android_${ANDROID_VERSION}.zip"
             return 0
         fi
     fi
 
-    if [ -f "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
-        rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}"
-        unzip -o "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" \
-            -d "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}" >/dev/null 2>&1
+    if [ -f "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" ]; then
+        rm -rf "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}"
+        unzip -o "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}.zip" \
+            -d "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}" >/dev/null 2>&1
 
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
+        cp -rfa "${QT_DIR}/LemonUI/Mods/Apps/JDM_Camera_Files_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
     fi
 }
 
@@ -2468,12 +2468,12 @@ ADD_CHINA_SMART_MANAGER() {
 
     # ================= SMART MANAGER =================
 	if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SmartManagerCN" ] && \
-        [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" ]; then
+        [ ! -f "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" ]; then
 
         if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
             wget -q --no-check-certificate\
                 "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" \
-                -O "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip"
+                -O "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip"
         else
             echo "- No internet connection available. Unable to download: Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip"
             return 0
@@ -2481,18 +2481,18 @@ ADD_CHINA_SMART_MANAGER() {
     fi
 
     if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SmartManagerCN" ] && \
-        [ -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" ]; then
+        [ -f "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" ]; then
 
-        rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}"
-        unzip -o "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" \
-            -d "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}" >/dev/null 2>&1
+        rm -rf "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}"
+        unzip -o "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}.zip" \
+            -d "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}" >/dev/null 2>&1
 
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/AppLock"
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/Firewall"
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SmartManager_v5"
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/priv-app/SmartManagerCN"
 
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
+        cp -rfa "${QT_DIR}/LemonUI/Mods/Apps/Samsung_SmartManagerCN_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
 
         UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" \
             "SEC_FLOATING_FEATURE_SMARTMANAGER_CONFIG_PACKAGE_NAME" \
@@ -2545,12 +2545,12 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
     echo "- Adding Photo editor ai full."
 	
 	if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/PhotoEditor_AIFull" ] && \
-        [ ! -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
+        [ ! -f "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
 
         if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
             wget -q --no-check-certificate\
                 "https://github.com/SN-Abdullah-Al-Noman/Samsung_Special/releases/download/Android_${ANDROID_VERSION}/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" \
-                -O "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip"
+                -O "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip"
         else
             echo "- No internet connection available. Unable to download: Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip"
             return 0
@@ -2558,12 +2558,12 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
     fi
 
     if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/priv-app/PhotoEditor_AIFull" ] && \
-        [ -f "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
+        [ -f "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" ]; then
 
-        rm -rf "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}"
+        rm -rf "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}"
 
-        unzip -o "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" \
-            -d "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}" >/dev/null 2>&1
+        unzip -o "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}.zip" \
+            -d "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}" >/dev/null 2>&1
 
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailasso"
         rm -rf "${EXTRACTED_FIRM_DIR}/system/system/etc/ailassomatting"
@@ -2585,7 +2585,7 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
             UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_GENAI_SUPPORT_STYLE_TRANSFER" "TRUE"
 		fi
 
-        cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
+        cp -rfa "${QT_DIR}/LemonUI/Mods/Apps/Samsung_PhotoEditor_AIFull_Android_${ANDROID_VERSION}/." "${EXTRACTED_FIRM_DIR}/"
     fi
 
     # Fix Samsung AI Photo Editor app Crash.
@@ -2599,7 +2599,7 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
 
     OCR_BRAND=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.product.system.brand")
     OCR_VER=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.system.build.version.release")
-    OCR_ZIP="${QT_DIR}/QuantumROM/Mods/Apps/Samsung_OCRDataProvider_Android_${OCR_VER}.zip"
+    OCR_ZIP="${QT_DIR}/LemonUI/Mods/Apps/Samsung_OCRDataProvider_Android_${OCR_VER}.zip"
     OCR_DIR="${OCR_ZIP%.zip}"
 
     OCR_FF=""
@@ -2638,8 +2638,8 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
                 cp -rfa "${OCR_DIR}/." "${EXTRACTED_FIRM_DIR}/"
 
                 if [ ! -d "${EXTRACTED_FIRM_DIR}/system/system/app/OCRDataProvider" ] && \
-                   [ -d "${QT_DIR}/QuantumROM/Mods/Apps/OCR" ]; then
-                    cp -rfa "${QT_DIR}/QuantumROM/Mods/Apps/OCR/." "${EXTRACTED_FIRM_DIR}/"
+                   [ -d "${QT_DIR}/LemonUI/Mods/Apps/OCR" ]; then
+                    cp -rfa "${QT_DIR}/LemonUI/Mods/Apps/OCR/." "${EXTRACTED_FIRM_DIR}/"
                 fi
             else
                 echo "- OCR zip is corrupt, skipping"
@@ -2664,8 +2664,8 @@ APPLY_CUSTOM_FEATURES() {
 
 	echo -e "Applying useful features."
 
-    if [ -d "${QT_DIR}/QuantumROM/useful_things" ]; then
-        cp -a "${QT_DIR}/QuantumROM/useful_things/." "${QT_DIR}/OUT"
+    if [ -d "${QT_DIR}/LemonUI/useful_things" ]; then
+        cp -a "${QT_DIR}/LemonUI/useful_things/." "${QT_DIR}/OUT"
     fi
 
 	if [ ! -d "${EXTRACTED_FIRM_DIR}/system" ]; then

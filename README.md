@@ -1,4 +1,4 @@
-![LemonUI Logo](QuantumROM/logo/QuantumROM.jpg)
+![LemonUI Logo](LemonUI/logo/QuantumROM.jpg)
 
 ## 📌 Overview.
 This Custom ROM is built by combining and refining features from multiple projects, including UNICA, Legacy-UI, and AstroRom.
@@ -60,7 +60,7 @@ Open your forked repository.
 
 #### 3. Set Your Device Model.
 Update your device model in the STOCK_DEVICE_MODEL option.
-- If your model is available in /QuantumROM/Device folder of this repository, the tool will work for your device.
+- If your model is available in /LemonUI/Device folder of this repository, the tool will work for your device.
 - If your model is not present, set STOCK_DEVICE_MODEL to None.
 
 #### 4. Kernel BPF Version Option.

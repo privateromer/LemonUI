@@ -18,8 +18,8 @@ export FIRM_DIR="$(pwd)/FW/$TARGET_DEVICE"
 export OUT_DIR="$(pwd)/OUT"
 export WORK_DIR="$(pwd)/WORK"
 export APKTOOL="$(pwd)/bin/java/apktool.jar"
-export DEVICES_DIR="$(pwd)/QuantumROM/Devices"
-export VNDKS_COLLECTION="$(pwd)/QuantumROM/vndks"
+export DEVICES_DIR="$(pwd)/LemonUI/Devices"
+export VNDKS_COLLECTION="$(pwd)/LemonUI/vndks"
 
 # Source
 source "$(pwd)/scripts/debloat.sh"
@@ -37,7 +37,7 @@ if [ "$STOCK_DEVICE" != "None" ]; then
     fi
 
 	echo "✅ Device supported: $STOCK_DEVICE"
-    GIT_SPARSE_DOWNLOAD "SN-Abdullah-Al-Noman/QuantumROM" "Devices" "$STOCK_DEVICE" "$(pwd)/QuantumROM/Devices/$STOCK_DEVICE"
+    GIT_SPARSE_DOWNLOAD "SN-Abdullah-Al-Noman/QuantumROM" "Devices" "$STOCK_DEVICE" "$(pwd)/LemonUI/Devices/$STOCK_DEVICE"
 else
     echo "ℹ️ STOCK_DEVICE is set to None."
 fi
