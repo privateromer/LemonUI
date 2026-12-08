@@ -158,7 +158,7 @@ jobs:
 
       - name: Download firmware ▶️ ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           DOWNLOAD_FIRMWARE "$TARGET_DEVICE" "$TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK" "$FIRM_DIR" "$TARGET_FW_VERSION"
 
       - name: Install Dependencies.
@@ -174,12 +174,12 @@ jobs:
 
       - name: Extract firmware
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           EXTRACT_FIRMWARE "$FIRM_DIR"
 
       - name: Extract super.img
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           EXTRACT_SUPER_IMG "$FIRM_DIR"
 
       - name: Extract firmware img
@@ -200,7 +200,7 @@ jobs:
           fi
 
           # sudo required for f2fs img extract
-          sudo bash -c 'source "'"$(pwd)"'/scripts/QuantumRom.sh"; EXTRACT_FIRMWARE_IMG "'"$FIRM_DIR"'" "all"'
+          sudo bash -c 'source "'"$(pwd)"'/scripts/build_env.sh"; EXTRACT_FIRMWARE_IMG "'"$FIRM_DIR"'" "all"'
           sudo chown -R "$(id -u):$(id -g)" "$FIRM_DIR" && chmod -R u+rwX "$FIRM_DIR"
           rm -rf "$FIRM_DIR"/*.img
 
@@ -223,7 +223,7 @@ jobs:
       - name: Apply stock device configuration
         run: |
           source "$(pwd)/scripts/debloat.sh"
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$STOCK_DEVICE" != "None" ]; then
               APPLY_STOCK_CONFIG "$STOCK_DEVICE" "$FIRM_DIR"
@@ -235,7 +235,7 @@ jobs:
 
       - name: Add china smart manager - ${{ inputs.ADD_CHINA_SMART_MANAGER }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$ADD_CHINA_SMART_MANAGER" = "True" ]; then
               ADD_CHINA_SMART_MANAGER "$FIRM_DIR"
@@ -243,7 +243,7 @@ jobs:
 
       - name: Add samsung flagship apps - ${{ inputs.ADD_SAMSUNG_FLAGSHIP_APPS }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$ADD_SAMSUNG_FLAGSHIP_APPS" = "True" ]; then
               ADD_SAMSUNG_FLAGSHIP_APPS "$FIRM_DIR"
@@ -251,7 +251,7 @@ jobs:
 
       - name: Add custom features - ${{ inputs.ADD_CUSTOM_FEATURES }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$ADD_CUSTOM_FEATURES" = "True" ]; then
               APPLY_CUSTOM_FEATURES "$FIRM_DIR"
@@ -259,7 +259,7 @@ jobs:
 
       - name: Patch services.jar
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$PATCH_FLAG_SECURE" = "True" ] || [ "$PATCH_SECURE_FOLDER" = "True" ] || [ -d "$(pwd)/LemonUI/patches/services.jar" ] || [ -d "$(pwd)/LemonUI/patches/services.jar" ]; then
               INSTALL_FRAMEWORK "$APKTOOL" "$FIRM_DIR/system/system/framework/framework-res.apk"
@@ -286,7 +286,7 @@ jobs:
 
       - name: Patch bluetooth library- ${{ inputs.PATCH_BLUETOOTH_LIBRARY }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
 
           if [ "$PATCH_BLUETOOTH_LIBRARY" = "True" ]; then
               PATCH_BT_LIB "$FIRM_DIR" "$WORK_DIR"
@@ -294,13 +294,13 @@ jobs:
 
       - name: Apply others features and patch
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           PATCH_SELINUX "$FIRM_DIR"
           DISABLE_SECURITY "$FIRM_DIR"
 
       - name: Build img - ${{ inputs.OUTPUT_FILESYSTEM }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           BUILD_IMG "$FIRM_DIR" "all" "$OUTPUT_FILESYSTEM" "$OUT_DIR"
 
       - name: Compress all .img & make zip file before upload - - ${{ inputs.COMPRESS_IMG }}
@@ -347,7 +347,7 @@ jobs:
         env:
           GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
         run: |
-          source "$(pwd)/scripts/QuantumRom.sh"
+          source "$(pwd)/scripts/build_env.sh"
           export ANDROID_VERSION=$(GET_PROP "$FIRM_DIR" "system" "ro.system.build.version.release")
           ONEUI_VERSION=$(GET_PROP "$FIRM_DIR" "system" "ro.build.version.oneui")
           export ONEUI_VERSION="$((ONEUI_VERSION / 10000)).$(((ONEUI_VERSION / 100) % 100))"

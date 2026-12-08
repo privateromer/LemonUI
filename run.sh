@@ -24,7 +24,7 @@ export VNDKS_COLLECTION="$(pwd)/LemonUI/vndks"
 # Source
 source "$(pwd)/scripts/debloat.sh"
 source "$(pwd)/scripts/git_utils.sh"
-source "$(pwd)/scripts/QuantumRom.sh"
+source "$(pwd)/scripts/build_env.sh"
 
 REPO="Lemon-UI-Rom/Devices"
 BRANCH="main"
