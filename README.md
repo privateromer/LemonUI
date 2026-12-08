@@ -1,4 +1,4 @@
-![QuantumROM Logo](QuantumROM/logo/QuantumROM.jpg)
+![LemonUI Logo](QuantumROM/logo/QuantumROM.jpg)
 
 ## 📌 Overview.
 This Custom ROM is built by combining and refining features from multiple projects, including UNICA, Legacy-UI, and AstroRom.
@@ -55,7 +55,7 @@ Fork the repository to your GitHub account.
 #### 2. Run the Workflow.
 Open your forked repository.
 - Go to the Actions tab.
-- Select QuantumROM Tools.
+- Select LemonUI Devtool.
 - Click Run workflow.
 
 #### 3. Set Your Device Model.
