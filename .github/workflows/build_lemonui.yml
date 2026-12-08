@@ -1,4 +1,4 @@
-name: LemonUI Devtool
+name: Build LemonUI
 
 on:
   workflow_dispatch:
@@ -9,12 +9,12 @@ on:
         default: "A24-A15-A16"
 
       USE_UI_8_TETHERING_APEX:
-        description: "Set (True) for patching BPF"
+        description: "Patch BPF for kernel 5.4 "
         required: true
         default: "False"
 
       TARGET_DEVICE:
-        description: "TARGET_DEVICE_MODEL"
+        description: "Your own source"
         required: true
         default: "SM-A245F"
 
@@ -24,7 +24,7 @@ on:
         default: "XSG"
 
       TARGET_FW_VERSION:
-        description: "Specific samsung firmware version (PDA/CSC/MODEM) OR (AP/CSC/CP)"
+        description: "Specific samsung firmware version (AP/CSC/CP)"
         required: false
 
       OUTPUT_FILESYSTEM:
@@ -33,7 +33,7 @@ on:
         default: "erofs"
 
       DEBLOAT_ROM:
-        description: "Debloat downloaded rom (True/False)"
+        description: "Debloat LemonUI (True/False)"
         required: true
         default: "True"
 
@@ -43,7 +43,7 @@ on:
         default: "True"
 
       DEBLOAT_SAMSUNG_DEX:
-        description: "Debloat Samsung DeX apps (True/False)"
+        description: "Debloat Samsung DEX apps (Breaks LemonUI DEX) (True/False)"
         required: true
         default: "False"
 
@@ -78,14 +78,14 @@ on:
         default: "True"
 
       COMPRESS_IMG:
-        description: "Compress img to xz or br (brotli)"
+        description: "Compress img to br (true=type "br" )"
         required: false
-        default: ""
+        default: "br"
 
 
 jobs:
   build:
-    name: LemonUI Porting
+    name: Build LemonUI
     runs-on: ubuntu-22.04
 
     steps:
@@ -123,7 +123,7 @@ jobs:
           echo "OUTPUT_FILESYSTEM=${{ inputs.OUTPUT_FILESYSTEM }}" | tee -a "$GITHUB_ENV"
           echo "COMPRESS_IMG=${{ inputs.COMPRESS_IMG }}" | tee -a "$GITHUB_ENV"
 
-      - name: Validate STOCK_DEVICE - ${{ inputs.STOCK_DEVICE }}
+      - name: Check target - ${{ inputs.STOCK_DEVICE }}
         run: |
           REPO="Lemon-UI-Rom/Devices"
           BRANCH="main"
@@ -156,7 +156,7 @@ jobs:
         if: steps.disk.outputs.enough == 'false'
         uses: rokibhasansagar/slimhub_actions@v25.42.5
 
-      - name: Download firmware ▶️ ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
+      - name: Download source firmware ▶️ ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
         run: |
           source "$(pwd)/scripts/build_env.sh"
           DOWNLOAD_FIRMWARE "$TARGET_DEVICE" "$TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK" "$FIRM_DIR" "$TARGET_FW_VERSION"
@@ -182,7 +182,7 @@ jobs:
           source "$(pwd)/scripts/build_env.sh"
           EXTRACT_SUPER_IMG "$FIRM_DIR"
 
-      - name: Extract firmware img
+      - name: Extract porting img
         run: |
           rm -rf "$FIRM_DIR"/*_b.img
 
@@ -303,7 +303,7 @@ jobs:
           source "$(pwd)/scripts/build_env.sh"
           BUILD_IMG "$FIRM_DIR" "all" "$OUTPUT_FILESYSTEM" "$OUT_DIR"
 
-      - name: Compress all .img & make zip file before upload - - ${{ inputs.COMPRESS_IMG }}
+      - name: Compress all .img & make flashable zip file before upload
         run: |
           echo "BUILD_TIME=$(TZ='Asia/Dhaka' date '+%Y-%m-%d %I:%M:%S %p UTC+6')" | tee -a "$GITHUB_ENV"
           ZIP_NAME="LemonUI_For_${{ inputs.STOCK_DEVICE }}.zip"
@@ -328,13 +328,13 @@ jobs:
               done
 
           elif [ "$COMPRESS_IMG" = "br" ]; then
-              echo "Compressing all .img files to .br (Brotli level 11)..."
+              echo "Compressing all .img files to .br (Brotli )..."
 
               for img in "$OUT_DIR"/*.img; do
                   [ -f "$img" ] || continue
 
                   echo "Compressing $img"
-                  pv -pterab "$img" | brotli -q 5 > "${img}.br"
+                  pv -pterab "$img" | brotli -q 0 > "${img}.br"
                   rm -f "$img"
               done
               fi
@@ -343,7 +343,7 @@ jobs:
           7z a -tzip "$ZIP_PATH" "$OUT_DIR"/* -mx=0
           echo "ZIP_PATH=$ZIP_PATH" | tee -a "$GITHUB_ENV"
 
-      - name: Upload file in GoFile & Create Release.
+      - name: Upload file in GoFile
         env:
           GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
         run: |
