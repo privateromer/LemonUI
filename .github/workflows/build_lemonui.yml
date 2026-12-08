@@ -78,7 +78,7 @@ on:
         default: "True"
 
       COMPRESS_IMG:
-        description: "Compress img to br (true=type "br" )"
+        description: "Compress img to br (True=type br/False=make the bar empty)"
         required: false
         default: "br"
 
