@@ -156,7 +156,7 @@ jobs:
         if: steps.disk.outputs.enough == 'false'
         uses: rokibhasansagar/slimhub_actions@v25.42.5
 
-      - name: Download source firmware ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
+      - name: Download source firmware  ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
         run: |
           source "$(pwd)/scripts/build_env.sh"
           DOWNLOAD_FIRMWARE "$TARGET_DEVICE" "$TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK" "$FIRM_DIR" "$TARGET_FW_VERSION"
@@ -303,44 +303,37 @@ jobs:
           source "$(pwd)/scripts/build_env.sh"
           BUILD_IMG "$FIRM_DIR" "all" "$OUTPUT_FILESYSTEM" "$OUT_DIR"
 
-      - name: Compress all .img & make flashable zip file before upload
+      - name: Convert .img to .new.dat.br & build flashable zip
         run: |
           echo "BUILD_TIME=$(TZ='Asia/Dhaka' date '+%Y-%m-%d %I:%M:%S %p UTC+6')" | tee -a "$GITHUB_ENV"
           ZIP_NAME="LemonUI_For_${{ inputs.STOCK_DEVICE }}.zip"
           ZIP_PATH="$OUT_DIR/$ZIP_NAME"
+          FLASH_DIR="$WORK_DIR/flashable"
+          mkdir -p "$FLASH_DIR"
 
-          FILE_LIST=$(find "$OUT_DIR" -type f -printf '%P\n' | sort)
-          FILE_COUNT=$(printf '%s\n' "$FILE_LIST" | grep -c . || true)
+          # Clone img2sdat
+          git clone --depth=1 https://github.com/xpirt/img2sdat.git "$WORK_DIR/img2sdat"
 
-          {
-              echo "ZIP_FILE_COUNT=$FILE_COUNT"
-              echo "ZIP_FILE_LIST<<EOF"
-              echo "$FILE_LIST"
-              echo "EOF"
-          } >> "$GITHUB_ENV"
+          # Generate dynamic_partitions_op_list from actual .img sizes
+          : > "$FLASH_DIR/dynamic_partitions_op_list"
+          for part in system product system_ext; do
+              img="$OUT_DIR/${part}.img"
+              [ -f "$img" ] || continue
+              SIZE=$(stat -c%s "$img")
+              echo "resize $part $SIZE" >> "$FLASH_DIR/dynamic_partitions_op_list"
 
-          if [ "$COMPRESS_IMG" = "xz" ]; then
-              echo "Compressing all .img files to .xz (level 9)..."
-              for img in "$OUT_DIR"/*.img; do
-                  [ -f "$img" ] || continue
-                  echo "Compressing $img"
-                  xz -5 -T0 "$img"
-              done
+              # Convert raw img -> sparse img -> .new.dat + .transfer.list -> .new.dat.br
+              img2simg "$img" "$WORK_DIR/${part}.sparse.img"
+              python3 "$WORK_DIR/img2sdat/img2sdat.py" "$WORK_DIR/${part}.sparse.img" -o "$FLASH_DIR" -v 4 -p "$part"
+              brotli -q 6 "$FLASH_DIR/${part}.new.dat" -o "$FLASH_DIR/${part}.new.dat.br"
+              rm -f "$FLASH_DIR/${part}.new.dat" "$WORK_DIR/${part}.sparse.img" "$img"
+          done
 
-          elif [ "$COMPRESS_IMG" = "br" ]; then
-              echo "Compressing all .img files to .br (Brotli )..."
+          # Copy everything from fzip/ (META-INF, boot.img, optics.img, up_param.img, vbmeta.img, etc.)
+          cp -r "${GITHUB_WORKSPACE}/fzip/." "$FLASH_DIR/"
 
-              for img in "$OUT_DIR"/*.img; do
-                  [ -f "$img" ] || continue
-
-                  echo "Compressing $img"
-                  pv -pterab "$img" | brotli -q 0 > "${img}.br"
-                  rm -f "$img"
-              done
-              fi
-
-          echo "Creating zip: $ZIP_NAME"
-          7z a -tzip "$ZIP_PATH" "$OUT_DIR"/* -mx=0
+          cd "$FLASH_DIR"
+          7z a -tzip "$ZIP_PATH" ./* -mx=0
           echo "ZIP_PATH=$ZIP_PATH" | tee -a "$GITHUB_ENV"
 
       - name: Upload file in GoFile
