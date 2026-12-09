@@ -336,6 +336,20 @@ jobs:
           if [ -d "$DEVICES_DIR/$STOCK_DEVICE/extra" ]; then
               cp -r "$DEVICES_DIR/$STOCK_DEVICE/extra/." "$FLASH_DIR/"
           fi
+          
+          cd "$FLASH_DIR"
+          FILE_LIST=$(find . -type f -printf '%P\n' | sort)
+          FILE_COUNT=$(printf '%s\n' "$FILE_LIST" | grep -c . || true)
+
+          7z a -tzip "$ZIP_PATH" ./* -mx=0
+
+          {
+              echo "ZIP_PATH=$ZIP_PATH"
+              echo "ZIP_FILE_COUNT=$FILE_COUNT"
+              echo "ZIP_FILE_LIST<<EOF"
+              echo "$FILE_LIST"
+              echo "EOF"
+          } >> "$GITHUB_ENV"
 
       - name: Upload file in GoFile
         env:
