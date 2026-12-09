@@ -57,7 +57,6 @@ A Samsung One UI custom ROM and build tool. LemonUI ports firmware from a target
 | Project | Author | Used for |
 |---|---|---|
 | [samloader-rs](https://github.com/topjohnwu/samloader-rs) | topjohnwu | Downloading Samsung firmware |
-| [multidisabler-samsung](https://github.com/ianmacd/multidisabler-samsung) | ianmacd | Disabling Samsung security and data encryption |
 | [BluetoothLibraryPatcher](https://github.com/3arthur6/BluetoothLibraryPatcher) | 3arthur6 | Patching Samsung Bluetooth libraries |
 | [UN1CA](https://github.com/salvogiangri/UN1CA) | salvogiangri | `HEX_PATCH` function (modified), Knox Guard patch, SSRM patch, parts of the SELinux patches |
 | [ExtremeXT](https://github.com/ExtremeXT) | ExtremeXT | App optimization stuck fix |
