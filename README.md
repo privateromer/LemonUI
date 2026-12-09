@@ -35,12 +35,11 @@ A Samsung One UI custom ROM and build tool. LemonUI ports firmware from a target
 
 | Option | What to set |
 |---|---|
-| `STOCK_DEVICE_MODEL` | Your device model. Use it if a matching folder exists in `/LemonUI/Device`, otherwise set `None`. |
-| Kernel BPF option | `True` if your kernel's BPF version is 5.4 (older than 5.10), otherwise `False`. |
-| `TARGET_DEVICE_MODEL` | The device you are porting the ROM from. |
-| `TARGET_DEVICE_CSC` | Region code used to download the target firmware. |
-| `OUTPUT_FILESYSTEM` | `erofs`, `ext4` or `f2fs` (see below). |
-| Compress to XZ | `True` compresses the output image to `.xz` for a smaller upload. `False` leaves it as-is. |
+| `Your own target` | Your device model. Use it if a matching folder exists in `/LemonUI/Device`, otherwise set `None`. |
+| `Patch BPF for kernel 5.4` | `True` if your kernel's BPF version is 5.4 (older than 5.10), otherwise `False`. |
+| `Your own source` | The device you are porting the ROM from. |
+| `Source CSC` | Region code used to download the target firmware. |
+| `Output filesystem. e.g erofs / ext4` | `erofs`, `ext4` (see below). |
 
 4. **Optional: add a `GIT_TOKEN` secret** so the build is published to your fork's Releases page.
    Go to **Settings → Secrets and variables → Actions → New repository secret**, name it `GIT_TOKEN`, and paste a GitHub Personal Access Token.

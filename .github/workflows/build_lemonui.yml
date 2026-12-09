@@ -19,7 +19,7 @@ on:
         default: "SM-A245F"
 
       TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK:
-        description: "Input target device CSC code or direct download link"
+        description: "Source CSC"
         required: true
         default: "XSG"
 
