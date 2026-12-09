@@ -325,7 +325,7 @@ jobs:
               # Convert raw img -> sparse img -> .new.dat + .transfer.list -> .new.dat.br
               img2simg "$img" "$WORK_DIR/${part}.sparse.img"
               python3 "$WORK_DIR/img2sdat/img2sdat.py" "$WORK_DIR/${part}.sparse.img" -o "$FLASH_DIR" -v 4 -p "$part"
-              brotli -q 6 "$FLASH_DIR/${part}.new.dat" -o "$FLASH_DIR/${part}.new.dat.br"
+              brotli -q 0 "$FLASH_DIR/${part}.new.dat" -o "$FLASH_DIR/${part}.new.dat.br"
               rm -f "$FLASH_DIR/${part}.new.dat" "$WORK_DIR/${part}.sparse.img" "$img"
           done
 
