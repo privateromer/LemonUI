@@ -65,7 +65,7 @@ A Samsung One UI custom ROM and build tool. LemonUI ports firmware from a target
 | [OmcTextDecoder](https://github.com/fei-ke/OmcTextDecoder) | fei-ke | OMC decoding |
 | [apktool](https://github.com/iBotPeaches/apktool) | iBotPeaches | APK decoding and rebuilding |
 
-Some of the bash commands and functions in this project were written with ChatGPT.
+Some of the bash commands and functions in this project were written with Gemini 4 Neon.
 
 ## License
 
