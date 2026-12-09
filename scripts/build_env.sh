@@ -1862,8 +1862,8 @@ APPLY_CUSTOM_FLOATING_FEATURE() {
     UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SETTINGS_SUPPORT_FUNCTION_KEY_MENU" "TRUE"
 	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS" "TRUE"
 	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE" "TRUE"
-	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "FRAMEWORK_SUPPORT_PERSONALIZED_DATA_CORE" "TRUE"
 	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_COMMON_SUPPORT_AI_AGENT" "TRUE"
+	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_WALLPAPER_STYLE" "VIDEO,COVER_MP4,GENWEATHER"
 	UPDATE_FLOATING_FEATURE "$TARGET_ROM_FLOATING_FEATURE" "SEC_FLOATING_FEATURE_SETTINGS_ENABLE_EU_BATTERY_REGULATORY" "TRUE"
 
     #========== SYSTEM ============#
@@ -2654,6 +2654,40 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
 }
 
 
+APPLY_AI_PORT() {
+    local EXTRACTED_FIRM_DIR="$1"
+    local AI_PORT_DIR=""
+
+    if [ -d "${QT_DIR}/ai_port" ]; then
+        AI_PORT_DIR="${QT_DIR}/ai_port"
+    elif [ -d "${QT_DIR}/LemonUI/ai_port" ]; then
+        AI_PORT_DIR="${QT_DIR}/LemonUI/ai_port"
+    else
+        return 0
+    fi
+
+    echo -e "- Applying ai_port files from: $AI_PORT_DIR"
+
+    if [ -d "${AI_PORT_DIR}/system" ] && [ -n "$(find "${AI_PORT_DIR}/system" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
+        mkdir -p "${EXTRACTED_FIRM_DIR}/system/system"
+        cp -rfa "${AI_PORT_DIR}/system/." "${EXTRACTED_FIRM_DIR}/system/system/"
+        find "${EXTRACTED_FIRM_DIR}/system/system" -name '.gitkeep' -delete 2>/dev/null || true
+    fi
+
+    if [ -d "${AI_PORT_DIR}/product" ] && [ -n "$(find "${AI_PORT_DIR}/product" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
+        mkdir -p "${EXTRACTED_FIRM_DIR}/product"
+        cp -rfa "${AI_PORT_DIR}/product/." "${EXTRACTED_FIRM_DIR}/product/"
+        find "${EXTRACTED_FIRM_DIR}/product" -name '.gitkeep' -delete 2>/dev/null || true
+    fi
+
+    if [ -d "${AI_PORT_DIR}/system_ext" ] && [ -n "$(find "${AI_PORT_DIR}/system_ext" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
+        mkdir -p "${EXTRACTED_FIRM_DIR}/system_ext"
+        cp -rfa "${AI_PORT_DIR}/system_ext/." "${EXTRACTED_FIRM_DIR}/system_ext/"
+        find "${EXTRACTED_FIRM_DIR}/system_ext" -name '.gitkeep' -delete 2>/dev/null || true
+    fi
+}
+
+
 APPLY_CUSTOM_FEATURES() {
     echo " "
 
@@ -2665,6 +2699,8 @@ APPLY_CUSTOM_FEATURES() {
 	local EXTRACTED_FIRM_DIR="$1"
 
 	echo -e "Applying useful features."
+
+    APPLY_AI_PORT "$EXTRACTED_FIRM_DIR"
 
     if [ -d "${QT_DIR}/LemonUI/useful_things" ]; then
         cp -a "${QT_DIR}/LemonUI/useful_things/." "${QT_DIR}/OUT"
