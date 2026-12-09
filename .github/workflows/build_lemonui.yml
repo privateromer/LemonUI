@@ -332,9 +332,10 @@ jobs:
           # Copy everything from fzip/ (META-INF, boot.img, optics.img, up_param.img, vbmeta.img, etc.)
           cp -r "${GITHUB_WORKSPACE}/fzip/." "$FLASH_DIR/"
 
-          cd "$FLASH_DIR"
-          7z a -tzip "$ZIP_PATH" ./* -mx=0
-          echo "ZIP_PATH=$ZIP_PATH" | tee -a "$GITHUB_ENV"
+          # Copy extra files from the Devices repo if present
+          if [ -d "$DEVICES_DIR/$STOCK_DEVICE/extra" ]; then
+              cp -r "$DEVICES_DIR/$STOCK_DEVICE/extra/." "$FLASH_DIR/"
+          fi
 
       - name: Upload file in GoFile
         env:
