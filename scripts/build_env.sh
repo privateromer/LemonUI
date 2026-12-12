@@ -1139,21 +1139,6 @@ PATCH_ANIMATION_SCALE() {
 }
 
 
-PATCH_FRAMEWORK() {
-    PATCH_ANIMATION_SCALE "$@"
-}
-
-
-PATCH_FRAMEWORK_JAR() {
-    PATCH_ANIMATION_SCALE "$@"
-}
-
-
-PATCH_WINDOW_MANAGER() {
-    PATCH_ANIMATION_SCALE "$@"
-}
-
-
 PATCH_PRIVATE_SHARE() {
     echo " "
 
@@ -2656,35 +2641,22 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
 
 APPLY_AI_PORT() {
     local EXTRACTED_FIRM_DIR="$1"
-    local AI_PORT_DIR=""
-
-    if [ -d "${QT_DIR}/ai_port" ]; then
-        AI_PORT_DIR="${QT_DIR}/ai_port"
-    elif [ -d "${QT_DIR}/LemonUI/ai_port" ]; then
-        AI_PORT_DIR="${QT_DIR}/LemonUI/ai_port"
-    else
-        return 0
-    fi
+    local AI_PORT_DIR="${QT_DIR}/ai_port"
+    [ -d "$AI_PORT_DIR" ] || AI_PORT_DIR="${QT_DIR}/LemonUI/ai_port"
+    [ -d "$AI_PORT_DIR" ] || return 0
 
     echo -e "- Applying ai_port files from: $AI_PORT_DIR"
 
-    if [ -d "${AI_PORT_DIR}/system" ] && [ -n "$(find "${AI_PORT_DIR}/system" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
-        mkdir -p "${EXTRACTED_FIRM_DIR}/system/system"
-        cp -rfa "${AI_PORT_DIR}/system/." "${EXTRACTED_FIRM_DIR}/system/system/"
-        find "${EXTRACTED_FIRM_DIR}/system/system" -name '.gitkeep' -delete 2>/dev/null || true
-    fi
-
-    if [ -d "${AI_PORT_DIR}/product" ] && [ -n "$(find "${AI_PORT_DIR}/product" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
-        mkdir -p "${EXTRACTED_FIRM_DIR}/product"
-        cp -rfa "${AI_PORT_DIR}/product/." "${EXTRACTED_FIRM_DIR}/product/"
-        find "${EXTRACTED_FIRM_DIR}/product" -name '.gitkeep' -delete 2>/dev/null || true
-    fi
-
-    if [ -d "${AI_PORT_DIR}/system_ext" ] && [ -n "$(find "${AI_PORT_DIR}/system_ext" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ]; then
-        mkdir -p "${EXTRACTED_FIRM_DIR}/system_ext"
-        cp -rfa "${AI_PORT_DIR}/system_ext/." "${EXTRACTED_FIRM_DIR}/system_ext/"
-        find "${EXTRACTED_FIRM_DIR}/system_ext" -name '.gitkeep' -delete 2>/dev/null || true
-    fi
+    local part dest
+    for part in system product system_ext; do
+        [ -d "${AI_PORT_DIR}/${part}" ] || continue
+        [ -n "$(find "${AI_PORT_DIR}/${part}" -mindepth 1 ! -name '.gitkeep' 2>/dev/null)" ] || continue
+        dest="${EXTRACTED_FIRM_DIR}/${part}"
+        [ "$part" = "system" ] && dest="${EXTRACTED_FIRM_DIR}/system/system"
+        mkdir -p "$dest"
+        cp -rfa "${AI_PORT_DIR}/${part}/." "${dest}/"
+        find "$dest" -name '.gitkeep' -delete 2>/dev/null || true
+    done
 }
 
 
