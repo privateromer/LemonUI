@@ -2639,11 +2639,20 @@ ADD_SAMSUNG_FLAGSHIP_APPS() {
 
 APPLY_AI_PORT() {
     local EXTRACTED_FIRM_DIR="$1"
-    local AI_PORT_DIR="${QT_DIR}/ai_port"
-    [ -d "$AI_PORT_DIR" ] || AI_PORT_DIR="${QT_DIR}/LemonUI/ai_port"
+    local ONEUI=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.version.oneui")
+    local PORT_NAME=""
+
+    case "$ONEUI" in
+        90000*) PORT_NAME="ai_port_9" ;;
+        80000*) PORT_NAME="ai_port_8" ;;
+        *)  return 0 ;;
+    esac
+
+    local AI_PORT_DIR="${QT_DIR}/${PORT_NAME}"
+    [ -d "$AI_PORT_DIR" ] || AI_PORT_DIR="${QT_DIR}/LemonUI/${PORT_NAME}"
     [ -d "$AI_PORT_DIR" ] || return 0
 
-    echo -e "- Applying ai_port files from: $AI_PORT_DIR"
+    echo -e "- Applying ${PORT_NAME} files from: $AI_PORT_DIR"
 
     local part dest
     for part in system product system_ext; do
