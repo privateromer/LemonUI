@@ -1476,7 +1476,7 @@ FIX_VNDK() {
             echo "- $VNDK_ZIP found"
         else
             echo "- $VNDK_ZIP not found"
-            exit 1
+            #exit 1
         fi
 
         if curl -fsSL --connect-timeout 5 https://www.google.com >/dev/null; then
@@ -2667,6 +2667,33 @@ APPLY_AI_PORT() {
 }
 
 
+ADD_SMART_SUGGESTIONS() {
+    local EXTRACTED_FIRM_DIR="$1"
+    local ONEUI=$(GET_PROP "$EXTRACTED_FIRM_DIR" "system" "ro.build.version.oneui")
+    [ "$ONEUI" = "90000" ] || return 0
+
+    local CACHE_DIR="${QT_DIR}/LemonUI/Mods/Apps"
+    local ARCHIVE="${CACHE_DIR}/SamsungSmartSuggestions.7z"
+    local URL="https://github.com/Lemon-UI-Rom/Dumps/releases/download/Files/SamsungSmartSuggestions.7z"
+    local DEST="${EXTRACTED_FIRM_DIR}/system/system/priv-app/SamsungSmartSuggestions"
+
+    mkdir -p "$CACHE_DIR"
+
+    if [ ! -s "$ARCHIVE" ]; then
+        echo -e "- Downloading SamsungSmartSuggestions.7z"
+        wget -q --no-check-certificate -O "$ARCHIVE" "$URL" || {
+            echo -e "- Failed to download SamsungSmartSuggestions.7z"
+            rm -f "$ARCHIVE"
+            return 1
+        }
+    fi
+
+    echo -e "- Extracting SamsungSmartSuggestions to system/priv-app/SamsungSmartSuggestions"
+    mkdir -p "$DEST"
+    7z x -aoa -y -bd "$ARCHIVE" -o"$DEST" >/dev/null
+}
+
+
 APPLY_CUSTOM_FEATURES() {
     echo " "
 
@@ -2680,6 +2707,7 @@ APPLY_CUSTOM_FEATURES() {
 	echo -e "Applying useful features."
 
     APPLY_AI_PORT "$EXTRACTED_FIRM_DIR"
+    ADD_SMART_SUGGESTIONS "$EXTRACTED_FIRM_DIR"
 
     if [ -d "${QT_DIR}/LemonUI/useful_things" ]; then
         cp -a "${QT_DIR}/LemonUI/useful_things/." "${QT_DIR}/OUT"
