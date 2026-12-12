@@ -2643,8 +2643,8 @@ APPLY_AI_PORT() {
     local PORT_NAME=""
 
     case "$ONEUI" in
-        90000*) PORT_NAME="ai_port_9" ;;
-        80000*) PORT_NAME="ai_port_8" ;;
+        900*) PORT_NAME="ai_port_9" ;;
+        800*) PORT_NAME="ai_port_8" ;;
         *)  return 0 ;;
     esac
 
