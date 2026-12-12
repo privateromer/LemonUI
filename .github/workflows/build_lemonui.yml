@@ -261,7 +261,7 @@ jobs:
         run: |
           source "$(pwd)/scripts/build_env.sh"
 
-          if [ "$PATCH_FLAG_SECURE" = "True" ] || [ "$PATCH_SECURE_FOLDER" = "True" ] || [ -d "$(pwd)/LemonUI/patches/services.jar" ] || [ -d "$(pwd)/LemonUI/patches/services.jar" ]; then
+          if [ "$PATCH_FLAG_SECURE" = "True" ] || [ "$PATCH_SECURE_FOLDER" = "True" ] || [ -d "$(pwd)/LemonUI/patches/services.jar" ]; then
               INSTALL_FRAMEWORK "$APKTOOL" "$FIRM_DIR/system/system/framework/framework-res.apk"
               DECOMPILE "$APKTOOL" "$FIRM_DIR/system/system/framework" "$FIRM_DIR/system/system/framework/services.jar" "$WORK_DIR"
           fi

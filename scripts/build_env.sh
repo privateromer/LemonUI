@@ -774,8 +774,6 @@ APPLY_PATCHES() {
     local SEARCH_DIRS=(
         "${QT_DIR}/LemonUI/patches/${JAR_NAME}"
         "${QT_DIR}/LemonUI/patches/${JAR_BASE}"
-        "${QT_DIR}/LemonUI/patches/${JAR_NAME}"
-        "${QT_DIR}/LemonUI/patches/${JAR_BASE}"
     )
 
     for d in "${SEARCH_DIRS[@]}"; do
@@ -812,7 +810,7 @@ APPLY_PATCHES() {
                 for STRIP in 1 0 2; do
                     if patch -d "$WORK_DIR" -p"$STRIP" --forward --batch --dry-run < "$PATCH_FILE" >/dev/null 2>&1; then
                         if patch -d "$WORK_DIR" -p"$STRIP" --forward --batch < "$PATCH_FILE" >/dev/null 2>&1; then
-                            echo -e "  ✅ Applied successfully with patch -p$STRIP"
+                            echo -e "  - Applied with patch -p$STRIP"
                             APPLIED=true
                             break
                         fi
@@ -824,7 +822,7 @@ APPLY_PATCHES() {
                 for STRIP in 1 0 2; do
                     if git apply --directory="$WORK_DIR" -p"$STRIP" --check "$PATCH_FILE" >/dev/null 2>&1; then
                         if git apply --directory="$WORK_DIR" -p"$STRIP" "$PATCH_FILE" >/dev/null 2>&1; then
-                            echo -e "  ✅ Applied successfully with git apply -p$STRIP"
+                            echo -e "  - Applied with git apply -p$STRIP"
                             APPLIED=true
                             break
                         fi
@@ -834,9 +832,9 @@ APPLY_PATCHES() {
 
             if [ "$APPLIED" = false ]; then
                 if command -v patch &>/dev/null && (patch -d "$WORK_DIR" -p1 --reverse --batch --dry-run < "$PATCH_FILE" >/dev/null 2>&1 || patch -d "$WORK_DIR" -p0 --reverse --batch --dry-run < "$PATCH_FILE" >/dev/null 2>&1); then
-                    echo -e "  ℹ️ Patch already applied, skipping."
+                    echo -e "  - Patch already applied, skipping."
                 else
-                    echo -e "  ⚠️ Failed to apply patch: $PATCH_NAME"
+                    echo -e "  [!] Failed to apply patch: $PATCH_NAME"
                 fi
             fi
         done
@@ -850,13 +848,13 @@ APPLY_PATCHES() {
         for sub in "$PATCH_DIR"/smali*; do
             if [ -d "$sub" ]; then
                 cp -rfa "$sub" "$WORK_DIR/"
-                echo -e "  ✅ Overlaid directory $(basename "$sub")"
+                echo -e "  - Overlaid directory $(basename "$sub")"
             fi
         done
         for smali_file in "$PATCH_DIR"/*.smali; do
             if [ -f "$smali_file" ]; then
                 cp -fa "$smali_file" "$WORK_DIR/"
-                echo -e "  ✅ Copied $(basename "$smali_file")"
+                echo -e "  - Copied $(basename "$smali_file")"
             fi
         done
     fi
